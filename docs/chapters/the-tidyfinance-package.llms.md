@@ -56,6 +56,14 @@ For the precise signatures and the latest changes, consult the [package website]
 
 For the precise signatures and the latest changes, consult the [library website](https://python.tidy-finance.org/).
 
+## Citation
+
+If you use the `tidyfinance` R package in your research, please cite the accompanying article:
+
+> Frey, C., Scheuch, C., Voigt, S., & Weiss, P. (2026). tidyfinance: Transparent Factor Construction for Empirical Asset Pricing. *The R Journal*, forthcoming.
+
+You find the BibTeX entry, together with those for the books, in the [preface](../chapters/index.llms.md#license).
+
 ## Feature requests
 
 We are curious to learn in which direction we should extend the package, so please consider opening an issue in the package repository. For instance, we could support more data sources, add more parameters to the family of functions for data downloads, or we could put more emphasis on the generality of portfolio assignment or other modeling functions. Moreover, if you discover a bug, we are very grateful if you report the issue in our repository.
