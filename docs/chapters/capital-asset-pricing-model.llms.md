@@ -45,7 +45,7 @@ symbols <- download_data(
 
 prices_daily <- download_data(
     domain = "Stock Prices", symbols = symbols$symbol,
-    start_date = "2000-01-01", end_date = "2024-12-31"
+    start_date = "2000-01-01", end_date = "2025-12-31"
 ) |>
   select(symbol, date, adjusted_close)
 
@@ -76,7 +76,7 @@ prices_daily = tf.download_data(
     domain="Stock Prices",
     symbols=symbols["symbol"].to_list(),
     start_date="2000-01-01",
-    end_date="2024-12-31",
+    end_date="2025-12-31",
 ).select("symbol", "date", "adjusted_close")
 
 prices_daily = prices_daily.with_columns(
@@ -141,20 +141,15 @@ $$\omega_{tan}=\frac{\Sigma^{-1}\tilde\mu}{\iota^{\prime}\Sigma^{-1}\tilde\mu}$$
 
 is central to the CAPM and is typically called the efficient tangency portfolio.
 
-For illustrative purposes, we compute the efficient tangency portfolio for our hypothetical asset universe. As a realistic proxy for the risk-free rate, we use the average 13-week T-bill rate (traded with the symbol ^IRX). Since the prices are quoted in annualized percentage yields, we have to divide them by 100 and convert them to monthly rates.
+For illustrative purposes, we compute the efficient tangency portfolio for our hypothetical asset universe. As a realistic proxy for the risk-free rate, we use the average monthly risk-free rate that Tidy Finance provides on Hugging Face. The series is based on U.S. Treasury bill rates from FRED and is already converted to monthly returns. We average it over the same sample period as the stock returns, so that $r_f$ and $\tilde\mu$ refer to the same months.
 
 ## R
 
 ``` r
 risk_free_monthly <- download_data(
-  domain = "Stock Prices", symbols = "^IRX",
-  start_date = "2019-10-01", end_date = "2024-09-30"
-) |>
-  mutate(
-    risk_free = (1 + adjusted_close / 100)^(1 / 12) - 1
-  ) |>
-  select(date, risk_free) |>
-  drop_na()
+  domain = "Tidy Finance", dataset = "risk_free",
+  start_date = "2000-01-01", end_date = "2025-12-31"
+)
 
 rf <- mean(risk_free_monthly$risk_free)
 ```
@@ -162,13 +157,11 @@ rf <- mean(risk_free_monthly$risk_free)
 ## Python
 
 ``` python
-risk_free_monthly = (
-  tf.download_data(domain="Stock Prices", symbols="^IRX", start_date="2019-10-01", end_date="2024-09-30")
-  .with_columns(
-    risk_free=(1 + pl.col("adjusted_close") / 100)**(1/12) - 1
-  )
-  .select("date", "risk_free")
-  .drop_nulls()
+risk_free_monthly = tf.download_data(
+    domain="Tidy Finance",
+    dataset="risk_free",
+    start_date="2000-01-01",
+    end_date="2025-12-31",
 )
 
 rf = risk_free_monthly["risk_free"].mean()
@@ -416,7 +409,7 @@ Let’s turn to estimating CAPM parameters using real market data. Instead of us
 ``` r
 factors <- download_data(
   domain = "Fama-French", dataset = "Fama/French 5 Factors (2x3)",
-  start_date = "2000-01-01", end_date = "2024-09-30"
+  start_date = "2000-01-01", end_date = "2025-12-31"
 ) |>
   select(date, mkt_excess, risk_free)
 ```
@@ -428,7 +421,7 @@ factors = tf.download_data(
     domain="Fama-French",
     dataset="Fama/French 5 Factors (2x3)",
     start_date="2000-01-01",
-    end_date="2024-09-30",
+    end_date="2025-12-31",
 ).select("date", "mkt_excess", "risk_free")
 ```
 
@@ -475,11 +468,11 @@ returns_excess_monthly |>
     # Groups:   symbol [27]
       symbol data               capm            
       <chr>  <list>             <list>          
-    1 AAPL   <tibble [299 × 3]> <named list [2]>
-    2 AMGN   <tibble [299 × 3]> <named list [2]>
-    3 AMZN   <tibble [299 × 3]> <named list [2]>
-    4 AXP    <tibble [299 × 3]> <named list [2]>
-    5 BA     <tibble [299 × 3]> <named list [2]>
+    1 AAPL   <tibble [311 × 3]> <named list [2]>
+    2 AMGN   <tibble [311 × 3]> <named list [2]>
+    3 AMZN   <tibble [311 × 3]> <named list [2]>
+    4 AXP    <tibble [311 × 3]> <named list [2]>
+    5 BA     <tibble [311 × 3]> <named list [2]>
     # ℹ 22 more rows
 
 ## Python
