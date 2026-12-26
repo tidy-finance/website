@@ -141,20 +141,15 @@ $$\omega_{tan}=\frac{\Sigma^{-1}\tilde\mu}{\iota^{\prime}\Sigma^{-1}\tilde\mu}$$
 
 is central to the CAPM and is typically called the efficient tangency portfolio.
 
-For illustrative purposes, we compute the efficient tangency portfolio for our hypothetical asset universe. As a realistic proxy for the risk-free rate, we use the average 13-week T-bill rate (traded with the symbol ^IRX). Since the prices are quoted in annualized percentage yields, we have to divide them by 100 and convert them to monthly rates.
+For illustrative purposes, we compute the efficient tangency portfolio for our hypothetical asset universe. As a realistic proxy for the risk-free rate, we use the average monthly risk-free rate that Tidy Finance provides on Hugging Face. The series is based on U.S. Treasury bill rates from FRED and is already converted to monthly returns. We average it over the same sample period as the stock returns, so that $r_f$ and $\tilde\mu$ refer to the same months.
 
 ## R
 
 ``` r
 risk_free_monthly <- download_data(
-  domain = "Stock Prices", symbols = "^IRX",
-  start_date = "2021-01-01", end_date = "2025-12-31"
-) |>
-  mutate(
-    risk_free = (1 + adjusted_close / 100)^(1 / 12) - 1
-  ) |>
-  select(date, risk_free) |>
-  drop_na()
+  domain = "Tidy Finance", dataset = "risk_free",
+  start_date = "2000-01-01", end_date = "2025-12-31"
+)
 
 rf <- mean(risk_free_monthly$risk_free)
 ```
@@ -162,13 +157,11 @@ rf <- mean(risk_free_monthly$risk_free)
 ## Python
 
 ``` python
-risk_free_monthly = (
-  tf.download_data(domain="Stock Prices", symbols="^IRX", start_date="2021-01-01", end_date="2025-12-31")
-  .with_columns(
-    risk_free=(1 + pl.col("adjusted_close") / 100)**(1/12) - 1
-  )
-  .select("date", "risk_free")
-  .drop_nulls()
+risk_free_monthly = tf.download_data(
+    domain="Tidy Finance",
+    dataset="risk_free",
+    start_date="2000-01-01",
+    end_date="2025-12-31",
 )
 
 rf = risk_free_monthly["risk_free"].mean()
